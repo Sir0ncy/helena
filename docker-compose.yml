@@ -1,0 +1,16 @@
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "80:5000"
+    environment:
+      DB_PATH: ${DB_PATH:-/app/data/helena.db}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - helena_data:/app/data
+
+volumes:
+  helena_data:
