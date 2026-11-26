@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}HELENA — Config Analyst{% endblock %}
+{% block content %}
+<main class="w-full pt-24 bg-surface flex-1 flex items-center justify-center">
+  <div class="max-w-2xl mx-auto px-margin text-center">
+    <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • CONFIG ANALYST</span>
+    <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold mt-space-md">
+      AI Triage Workstation
+    </h1>
+    {% if target_cve %}
+    <p class="font-code-default text-error mt-space-md">{{ target_cve }}</p>
+    {% endif %}
+    <p class="font-body-default text-body-default text-on-surface-variant mt-space-md">
+      The analyst composer lands here in the next milestone.
+    </p>
+  </div>
+</main>
+{% endblock %}

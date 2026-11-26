@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HELENA — Threat Intelligence Workstation{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            surface: "#141313",
+            "surface-dim": "#141313",
+            "surface-bright": "#3a3939",
+            "surface-container-lowest": "#0e0e0e",
+            "surface-container-low": "#1c1b1b",
+            "surface-container": "#201f1f",
+            "surface-container-high": "#2a2a2a",
+            "surface-container-highest": "#353434",
+            "surface-variant": "#353434",
+            "on-surface": "#e5e2e1",
+            "on-surface-variant": "#c4c7c8",
+            primary: "#ffffff",
+            "on-primary": "#2f3131",
+            secondary: "#c7c6c6",
+            "secondary-fixed": "#e3e2e2",
+            error: "#ffb4ab",
+            outline: "#8e9192",
+            "outline-variant": "#444748"
+          },
+          fontFamily: {
+            display: ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
+            "display-hero": ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
+            "headline-sm": ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
+            body: ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            "body-default": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            "label-action": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            "label-badge": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            mono: ["JetBrains Mono", "ui-monospace", "monospace"],
+            "code-default": ["JetBrains Mono", "ui-monospace", "monospace"],
+            "code-status": ["JetBrains Mono", "ui-monospace", "monospace"],
+            "code-micro": ["JetBrains Mono", "ui-monospace", "monospace"]
+          },
+          fontSize: {
+            "display-hero": ["48px", { lineHeight: "56px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "display-hero-mobile": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }],
+            "headline-sm": ["18px", { lineHeight: "26px", fontWeight: "500" }],
+            "body-default": ["16px", { lineHeight: "25.6px" }],
+            "label-action": ["15px", { lineHeight: "20px", letterSpacing: "0.01em", fontWeight: "600" }],
+            "code-status": ["12px", { lineHeight: "16px", letterSpacing: "0.02em" }],
+            "code-micro": ["11px", { lineHeight: "14px", letterSpacing: "0.03em" }]
+          },
+          spacing: {
+            margin: "2rem",
+            "space-xs": "0.25rem",
+            "space-sm": "0.5rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2rem"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { overscroll-behavior: none; }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="bg-surface font-body-default text-on-surface antialiased selection:bg-surface-variant selection:text-primary min-h-screen flex flex-col justify-between">
+
+  <header class="fixed top-0 left-0 right-0 z-50 pointer-events-none">
+    <div class="h-24 max-w-5xl mx-auto px-margin flex items-center justify-center">
+      <div class="pointer-events-auto w-full grid grid-cols-[1fr_auto_1fr] items-center rounded-full bg-surface-container-low/40 backdrop-blur-2xl shadow-[0_1px_8px_rgba(0,0,0,0.4)] px-space-lg py-space-sm">
+        <a href="/" class="flex items-center gap-space-sm justify-self-start" aria-label="Helena home">
+          <img src="{{ url_for('static', filename='icon.svg') }}" alt="Helena Icon"
+               class="h-7 w-7 object-contain brightness-0 invert"
+               onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+          <svg hidden class="h-7 w-7 text-primary" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <circle cx="14" cy="14" r="12.5" stroke="currentColor" stroke-opacity="0.35"/>
+            <path d="M8 20V8h3l6 9V8h3v12h-3l-6-9v9H8Z" fill="currentColor"/>
+          </svg>
+          <span class="font-body text-[18px] font-semibold uppercase tracking-wider text-primary">HELENA</span>
+        </a>
+
+        <nav class="flex items-center gap-0 sm:gap-space-xs justify-self-center" aria-label="Primary">
+          <a href="/dashboard"
+             class="uppercase transition-colors font-label-action text-[11px] sm:text-label-action px-space-xs sm:px-space-md py-space-xs rounded-full
+                    {% if request.path == '/dashboard' %}bg-surface-container-high text-primary font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+            DASHBOARD
+          </a>
+          <a href="/chatbot"
+             class="uppercase transition-colors font-label-action text-[11px] sm:text-label-action px-space-xs sm:px-space-md py-space-xs rounded-full
+                    {% if request.path == '/chatbot' %}bg-surface-container-high text-primary font-bold{% else %}text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high{% endif %}">
+            CHATBOT
+          </a>
+        </nav>
+
+        <div class="flex items-center gap-space-lg justify-self-end">
+          <div class="hidden sm:flex items-center gap-space-xs pr-space-sm">
+          </div>
+          <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center" aria-hidden="true">
+            <svg class="w-[18px] h-[18px] text-on-primary" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V20h14v-1.5C19 16 16 14 12 14Z"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <footer class="w-full py-space-lg pointer-events-none">
+    <div class="max-w-5xl mx-auto px-margin text-center">
+      <p class="font-code-micro text-code-micro text-on-surface-variant/40 tracking-wider uppercase">
+        Made with 🤍 by Sir0ncy
+      </p>
+    </div>
+  </footer>
+
+</body>
+</html>
