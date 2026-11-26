@@ -2,6 +2,19 @@
 .env
 .venv
 
-# IDE/Agentic files
+# IDE/Agentic/design files
 .agents/
 .vscode/
+.stitch/
+design/
+PLAN.md
+PRD.md
+ARCHITECTURE.md
+USERS-FLOW.md
+
+# Local database
+*.db
+
+# Python bytecode
+__pycache__/
+*.pyc
