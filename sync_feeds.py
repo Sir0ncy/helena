@@ -1,9 +1,3 @@
-"""Helena ingestion worker: NVD API 2.0 deltas + CISA KEV catalog into SQLite.
-
-Runs once at container start, then every SYNC_INTERVAL_SECONDS (default 2h).
-Use `--once` for a single bounded run (verification / manual refresh).
-"""
-
 import json
 import os
 import sqlite3

@@ -1,6 +1,6 @@
 # AGENTS.md — Helena Project Guardrails
 
-You are building **Helena**, a containerized MVP web application for real-time CVE threat intelligence and contextual LLM vulnerability triage.
+You are building **Helena**, a containerized MVP web application for real-time CVE threat intelligence and contextual LLM vulnerability analysis.
 
 Hermes loads this file automatically at session start. Follow every rule below strictly across all tasks.
 

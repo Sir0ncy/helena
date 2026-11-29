@@ -1,6 +1,6 @@
 # Helena
 
-Helena is a containerized Flask application for CVE threat intelligence and contextual vulnerability triage. It ingests NVD CVE data and the CISA KEV catalog into SQLite, serves a telemetry dashboard and CVE detail pages, and provides a chat assistant that can inspect pasted dependency manifests through OSV.
+Helena is a containerized Flask application for CVE threat intelligence and contextual vulnerability analysis. It ingests NVD CVE data and the CISA KEV catalog into SQLite, serves a telemetry dashboard and CVE detail pages, and provides a chat assistant that can inspect pasted dependency manifests through OSV.
 
 ## Features
 
