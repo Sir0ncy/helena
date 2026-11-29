@@ -1,336 +1,405 @@
 ---
-version: 1.1
-name: helena-scuderia-telemetry
-description: A precision-engineered AppSec & CVE telemetry interface adapted from Ferrari's Scuderia editorial design system. Built on a near-black canvas (`#181818`) with elevated graphite panels (`#303030`), crisp 1px hairlines, pure white tabular telemetry numerals, and a single high-voltage brand accent — **Rosso Corsa** (`#da291c`) — reserved strictly for primary triage CTAs, CISA KEV active-exploit alerts, and CVSS 9.0+ critical counters. Sharp `0px` corners govern all structural containers, brand icon frames, and action buttons, conveying race-wall engineering precision.
+version: 4.0
+name: helena-monochrome-liquid-glass
+description: Monochrome dark Liquid Glass design system for Helena. Zero-saturation grayscale, deep #131313 canvas, translucent frosted glass surfaces with backdrop blur, and hairline alpha-white borders. Typography: Space Grotesk, Outfit, JetBrains Mono.
 
-colors:
-  primary: "#da291c"
-  primary-active: "#b01e0a"
-  primary-hover: "#9d2211"
-  ink: "#ffffff"
-  body: "#969696"
-  body-strong: "#ffffff"
-  muted: "#666666"
-  muted-soft: "#8f8f8f"
-  hairline: "#303030"
-  hairline-strong: "#454545"
-  canvas: "#181818"
-  canvas-elevated: "#303030"
-  canvas-inset: "#121212"
-  surface-card: "#303030"
-  on-primary: "#ffffff"
-  on-dark: "#ffffff"
-  focus-ring: "#f6e500"
-  semantic-critical: "#da291c"
-  semantic-high: "#f13a2c"
-  semantic-medium: "#4c98b9"
-  semantic-low: "#03904a"
+# Reference palette — concrete colors (zero-saturation monochrome)
+palette:
+  ref-black: "#0A0A0A"          # universal root canvas
+  ref-surface: "#131313"        # base surface
+  ref-surface-dim: "#131313"
+  ref-surface-bright: "#3a3939"
+  ref-surface-lowest: "#0e0e0e"
+  ref-surface-low: "#1c1b1b"
+  ref-surface-container: "#201f1f"
+  ref-surface-container-high: "#2a2a2a"
+  ref-surface-container-highest: "#353534"
+  ref-on-surface: "#e5e2e1"     # primary text
+  ref-on-surface-variant: "#c4c7c8"
+  ref-inverse-surface: "#e5e2e1"
+  ref-inverse-on-surface: "#313030"
+  ref-outline: "#8e9192"
+  ref-outline-variant: "#444748"
+  ref-surface-tint: "#c6c6c6"
+  ref-primary: "#ffffff"        # primary fills / CTAs
+  ref-on-primary: "#2f3131"     # text on white fills
+  ref-secondary: "#c7c6c6"      # body reading tone
+  ref-tertiary: "#525252"      # metadata / inactive states
+  ref-error: "#ffb4ab"         # only for KEV/critical severity
+  ref-on-error: "#690005"
+  ref-ambient-glow: "#333333"  # backlight orb source
+
+# Semantic roles — map palette to meaning; components consume these
+semantic:
+  accent: "{palette.ref-primary}"         # primary CTAs / high-priority fills
+  on-accent: "{palette.ref-on-primary}"   # text on white fills
+  surface: "{palette.ref-surface}"
+  surface-dim: "{palette.ref-surface-dim}"
+  surface-bright: "{palette.ref-surface-bright}"
+  surface-lowest: "{palette.ref-surface-lowest}"
+  surface-low: "{palette.ref-surface-low}"
+  surface-container: "{palette.ref-surface-container}"
+  surface-container-high: "{palette.ref-surface-container-high}"
+  surface-container-highest: "{palette.ref-surface-container-highest}"
+  text-primary: "{palette.ref-on-surface}"
+  text-secondary: "{palette.ref-secondary}"
+  text-tertiary: "{palette.ref-tertiary}"
+  text-muted: "{palette.ref-outline-variant}"
+  critical: "{palette.ref-error}"         # CVSS 9.0+ / KEV
+
+# Glass tokens — monochrome alpha-white layering over dark canvas
+glass:
+  fill: "rgba(255,255,255,0.04)"         # surface-glass
+  fill-secondary: "rgba(255,255,255,0.05)" # surface-glass-secondary
+  fill-hover: "rgba(255,255,255,0.08)"   # surface-glass-hover
+  border-hairline: "rgba(255,255,255,0.05)"
+  border-inset-top: "rgba(255,255,255,0.06)"
+  border-subtle: "rgba(255,255,255,0.10)"
+  border-accent: "rgba(255,255,255,0.20)"
+  border-focus: "rgba(255,255,255,0.30)"
+  shadow: "none"                          # no drop shadows; depth via glass layering
+  blur-base: "blur(24px)"
+  blur-navbar: "blur(32px)"
+  transition-base: "220ms ease"
 
 typography:
-  font-sans: "'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif"
-  font-mono: "'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, monospace"
-  display-mega:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 56px
-    fontWeight: 500
-    lineHeight: 1.08
-    letterSpacing: -1.12px
-  display-lg:
-    fontFamily: "'Inter', sans-serif"
+  font_family: "Space Grotesk, system-ui, -apple-system, sans-serif"
+  font_mono: "JetBrains Mono, ui-monospace, monospace"
+  font_body: "Outfit, system-ui, -apple-system, sans-serif"
+  display-hero:
+    fontFamily: "{typography.font_family}"
+    fontSize: 48px
+    fontWeight: 700
+    lineHeight: 56px
+    letterSpacing: -0.02em
+  display-hero-mobile:
+    fontFamily: "{typography.font_family}"
     fontSize: 32px
+    fontWeight: 700
+    lineHeight: 40px
+    letterSpacing: -0.02em
+  headline-lg:
+    fontFamily: "{typography.font_family}"
+    fontSize: 32px
+    fontWeight: 700
+    lineHeight: 40px
+    letterSpacing: -0.02em
+  headline-lg-mobile:
+    fontFamily: "{typography.font_family}"
+    fontSize: 24px
+    fontWeight: 700
+    lineHeight: 32px
+    letterSpacing: -0.01em
+  headline-md:
+    fontFamily: "{typography.font_family}"
+    fontSize: 24px
+    fontWeight: 600
+    lineHeight: 32px
+    letterSpacing: -0.01em
+  headline-sm:
+    fontFamily: "{typography.font_family}"
+    fontSize: 18px
     fontWeight: 500
-    lineHeight: 1.15
-    letterSpacing: -0.64px
-  display-md:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 22px
-    fontWeight: 500
-    lineHeight: 1.3
-    letterSpacing: -0.22px
-  title-md:
-    fontFamily: "'Inter', sans-serif"
+    lineHeight: 26px
+    letterSpacing: 0em
+  body-default:
+    fontFamily: "{typography.font_body}"
     fontSize: 16px
-    fontWeight: 700
-    lineHeight: 1.25
-    letterSpacing: 0
-  title-sm:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 14px
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: 0.08px
-  body-md:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 14px
     fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0
+    lineHeight: 25.6px
+    letterSpacing: 0em
   body-sm:
-    fontFamily: "'Inter', sans-serif"
+    fontFamily: "{typography.font_body}"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 22.4px
+    letterSpacing: 0em
+  label-action:
+    fontFamily: "{typography.font_body}"
+    fontSize: 15px
+    fontWeight: 600
+    lineHeight: 20px
+    letterSpacing: 0.01em
+  label-badge:
+    fontFamily: "{typography.font_body}"
     fontSize: 13px
     fontWeight: 400
-    lineHeight: 1.45
-    letterSpacing: 0
-  code-mono:
-    fontFamily: "'JetBrains Mono', monospace"
+    lineHeight: 18px
+    letterSpacing: 0.01em
+  code-default:
+    fontFamily: "{typography.font_mono}"
     fontSize: 13px
-    fontWeight: 500
-    lineHeight: 1.45
-    letterSpacing: 0
-  caption:
-    fontFamily: "'Inter', sans-serif"
+    fontWeight: 400
+    lineHeight: 20px
+    letterSpacing: 0em
+  code-status:
+    fontFamily: "{typography.font_mono}"
     fontSize: 12px
     fontWeight: 400
-    lineHeight: 1.4
-    letterSpacing: 0
-  caption-uppercase:
-    fontFamily: "'Inter', sans-serif"
+    lineHeight: 16px
+    letterSpacing: 0.02em
+  code-micro:
+    fontFamily: "{typography.font_mono}"
     fontSize: 11px
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: 1.1px
-    textTransform: uppercase
-  button:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 13px
-    fontWeight: 700
-    lineHeight: 1.0
-    letterSpacing: 1.4px
-    textTransform: uppercase
-  nav-link:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 12px
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: 0.8px
-    textTransform: uppercase
-  number-display:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 44px
-    fontWeight: 700
-    lineHeight: 1.0
-    letterSpacing: -1.1px
+    fontWeight: 400
+    lineHeight: 14px
+    letterSpacing: 0.03em
 
 rounded:
-  none: 0px
-  xs: 2px
-  sm: 4px
+  sm: 0.25rem
+  default: 0.5rem
+  md: 0.75rem
+  lg: 1rem
+  xl: 1.5rem
   full: 9999px
 
 spacing:
-  xxxs: 4px
-  xxs: 8px
-  xs: 16px
-  sm: 24px
-  md: 32px
-  lg: 48px
-  xl: 64px
+  gutter: 1.5rem
+  gutter-mobile: 1rem
+  margin: 2rem
+  margin-mobile: 1rem
+  space-xs: 0.25rem
+  space-sm: 0.5rem
+  space-md: 1rem
+  space-lg: 1.5rem
+  space-xl: 2rem
 
 components:
   brand-icon-lockup:
+    iconSource: "helena.svg"
     iconSize: "28px x 28px"
-    gap: 12px
-    textColor: "{colors.ink}"
-    wordmarkSize: 18px
-    wordmarkWeight: 700
-    wordmarkTracking: 2.0px
-    rounded: "{rounded.none}"
+    gap: 10px
+    textColor: "{semantic.text-primary}"
+    wordmarkSize: 16px
+    wordmarkWeight: 600
+    wordmarkTracking: 0.01em
+    rounded: "{rounded.sm}"
   brand-icon-hero:
-    iconSize: "48px x 48px"
-    border: "1px solid {colors.hairline-strong}"
-    backgroundColor: "{colors.canvas-elevated}"
-    rounded: "{rounded.none}"
-    padding: 8px
+    iconSource: "helena.svg"
+    iconSize: "56px x 56px"
+    backgroundColor: "{glass.fill-secondary}"
+    border: "1px solid {glass.border-hairline}"
+    rounded: "{rounded.full}"
+    padding: 10px
+    backdropFilter: "{glass.blur-base}"
   brand-icon-avatar:
+    iconSource: "helena.svg"
     iconSize: "24px x 24px"
-    border: "1px solid {colors.hairline-strong}"
-    backgroundColor: "{colors.canvas}"
-    rounded: "{rounded.none}"
-    padding: 3px
-  top-nav-telemetry:
-    backgroundColor: "{colors.canvas}"
-    borderBottom: "1px solid {colors.hairline}"
-    textColor: "{colors.ink}"
-    typography: "{typography.nav-link}"
-    height: 64px
-  kpi-stat-cell:
-    backgroundColor: "{colors.canvas-elevated}"
-    border: "1px solid {colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    numberTypography: "{typography.number-display}"
-    labelTypography: "{typography.caption-uppercase}"
-    rounded: "{rounded.none}"
-    padding: 20px 24px
-  kpi-stat-cell-alert:
-    backgroundColor: "{colors.canvas-elevated}"
-    border: "1px solid {colors.hairline-strong}"
-    numberColor: "{colors.primary}"
-    labelColor: "{colors.body}"
-    rounded: "{rounded.none}"
-    padding: 20px 24px
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button}"
-    rounded: "{rounded.none}"
-    padding: 14px 28px
-    height: 48px
-  button-primary-active:
-    backgroundColor: "{colors.primary-active}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.none}"
-  button-outline-dark:
-    backgroundColor: transparent
-    border: "1px solid {colors.ink}"
-    textColor: "{colors.ink}"
-    typography: "{typography.button}"
-    rounded: "{rounded.none}"
-    padding: 10px 16px
-    height: 36px
-  button-row-action:
-    backgroundColor: transparent
-    border: "1px solid {colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption-uppercase}"
-    rounded: "{rounded.none}"
-    padding: 6px 12px
-  workstation-panel:
-    backgroundColor: "{colors.canvas-elevated}"
-    border: "1px solid {colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    backgroundColor: "{glass.fill}"
+    border: "1px solid {glass.border-hairline}"
+    rounded: "{rounded.full}"
+    padding: 4px
+  floating-navbar:
+    position: "sticky/fixed, floating above content"
+    backgroundColor: "{glass.fill-secondary}"
+    backdropFilter: "{glass.blur-navbar}"
+    borderBottom: "1px solid {glass.border-hairline}"
+    textColor: "{semantic.text-primary}"
+    typography: "{typography.label-action}"
+    height: 56px
+    rounded: "{rounded.full}"
+    padding: "0 16px"
+    shadow: "{glass.shadow}"
+  glass-card:
+    backgroundColor: "{glass.fill}"
+    backdropFilter: "{glass.blur-base}"
+    border: "1px solid {glass.border-hairline}"
+    borderTop: "1px solid {glass.border-inset-top}"
+    textColor: "{semantic.text-primary}"
+    rounded: "{rounded.xl}"
     padding: 24px
-  cve-feed-row:
-    backgroundColor: "{colors.canvas}"
-    borderBottom: "1px solid {colors.hairline}"
-    textColor: "{colors.ink}"
-    padding: 16px 20px
-  text-input-dark:
-    backgroundColor: "{colors.canvas}"
-    border: "1px solid {colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-md}"
-    rounded: "{rounded.sm}"
-    padding: 12px 16px
-    height: 44px
+    minHeight: 160px
+  kpi-stat-cell:
+    backgroundColor: "{glass.fill}"
+    backdropFilter: "{glass.blur-base}"
+    border: "1px solid {glass.border-hairline}"
+    borderTop: "1px solid {glass.border-inset-top}"
+    textColor: "{semantic.text-primary}"
+    numberTypography: "{typography.headline-md}"
+    labelTypography: "{typography.label-badge}"
+    rounded: "{rounded.xl}"
+    padding: 20px 24px
+  glass-button-primary:
+    backgroundColor: "{semantic.accent}"
+    textColor: "{semantic.on-accent}"
+    typography: "{typography.label-action}"
+    rounded: "{rounded.full}"
+    padding: "12px 24px"
+    height: 56px
+    border: "none"
+    hoverBackgroundColor: "{palette.ref-secondary}"
+    activeScale: 1.02
+  glass-button-secondary:
+    backgroundColor: "{glass.fill-secondary}"
+    backdropFilter: "{glass.blur-base}"
+    border: "1px solid {glass.border-subtle}"
+    textColor: "{semantic.text-primary}"
+    typography: "{typography.label-action}"
+    rounded: "{rounded.full}"
+    padding: "10px 20px"
+    height: 48px
+    hoverBackgroundColor: "{glass.fill-hover}"
+  chat-input-bar:
+    position: "floating above page bottom/content"
+    backgroundColor: "{glass.fill-secondary}"
+    backdropFilter: "{glass.blur-navbar}"
+    border: "1px solid {glass.border-hairline}"
+    rounded: "{rounded.full}"
+    padding: 8px
+  chat-input:
+    backgroundColor: "{glass.fill}"
+    border: "1px solid {glass.border-subtle}"
+    textColor: "{semantic.text-primary}"
+    placeholderColor: "{semantic.text-muted}"
+    typography: "{typography.label-action}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: 56px
+  chat-send-button:
+    backgroundColor: "{semantic.accent}"
+    textColor: "{semantic.on-accent}"
+    border: "none"
+    rounded: "{rounded.full}"
+    size: "56px x 56px"
+  text-input:
+    backgroundColor: "{glass.fill}"
+    border: "1px solid {glass.border-subtle}"
+    textColor: "{semantic.text-primary}"
+    typography: "{typography.label-action}"
+    rounded: "{rounded.md}"
+    padding: "0 16px"
+    height: 56px
+    focusBorderColor: "{glass.border-focus}"
   textarea-manifest:
-    backgroundColor: "{colors.canvas-inset}"
-    border: "1px solid {colors.hairline-strong}"
-    textColor: "{colors.ink}"
-    typography: "{typography.code-mono}"
-    rounded: "{rounded.sm}"
-    padding: 14px 16px
-  badge-kev-pill:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.caption-uppercase}"
+    backgroundColor: "{glass.fill}"
+    border: "1px solid {glass.border-subtle}"
+    textColor: "{semantic.text-primary}"
+    typography: "{typography.code-default}"
+    rounded: "{rounded.md}"
+    padding: 16px
+  cve-feed-row:
+    backgroundColor: "transparent"
+    borderBottom: "1px solid {glass.border-hairline}"
+    textColor: "{semantic.text-primary}"
+    padding: 16px 8px
+  badge-pill:
+    backgroundColor: "{glass.fill-secondary}"
+    border: "1px solid {glass.border-hairline}"
+    textColor: "{semantic.text-primary}"
+    typography: "{typography.label-badge}"
     rounded: "{rounded.full}"
-    padding: 3px 10px
-  badge-severity-pill:
-    backgroundColor: "{colors.canvas-elevated}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption-uppercase}"
-    rounded: "{rounded.full}"
-    padding: 3px 10px
+    padding: "4px 12px"
+  badge-critical:
+    backgroundColor: "rgba(255, 180, 171, 0.10)"
+    border: "1px solid rgba(255, 180, 171, 0.25)"
+    textColor: "#ffb4ab"
+  badge-primary:
+    backgroundColor: "{glass.fill-secondary}"
+    border: "1px solid {glass.border-subtle}"
+    textColor: "{semantic.text-primary}"
   report-output-well:
-    backgroundColor: "{colors.canvas-inset}"
-    border: "1px solid {colors.hairline}"
-    textColor: "{colors.ink}"
+    backgroundColor: "{glass.fill}"
+    border: "1px solid {glass.border-hairline}"
+    textColor: "{semantic.text-secondary}"
     typography: "{typography.body-sm}"
-    rounded: "{rounded.none}"
-    padding: 20px
----
+    rounded: "{rounded.md}"
+    padding: 16px
 
 ## Overview
 
-Helena adapts Ferrari's Scuderia editorial and race-telemetry visual language into a focused **AppSec & CVE Triage Workstation**. Instead of automotive marketing photography and white editorial bands, the entire application operates on a cohesive **near-black telemetry floor (`#181818`)** paired with **elevated graphite panels (`#303030`)**, crisp **1px hairline dividers**, and **sharp `0px` architectural edges**.
+Helena uses a minimal dark **Monochrome Liquid Glass** interface: zero-saturation grayscale, a deep #131313 canvas, translucent frosted glass surfaces, backdrop blur, and hairline alpha-white borders. Content stays primary; chrome recedes.
 
-The single brand voltage is **Rosso Corsa (`#da291c`)**, applied with extreme discipline to signal immediate operational priority: the Helena brand emblem, primary triage trigger buttons, active CISA KEV exploit badges, and CVSS 9.0+ critical telemetry metrics.
+**Key traits**
+- **Monochrome only:** Zero-saturation grayscale. Depth and hierarchy come from lightness and alpha-layering, not hue.
+- **Floating glass:** Navbar and chat composer float above content with blur and translucency.
+- **Accent white:** `{semantic.accent}` (`#FFFFFF`) for primary CTAs and filled controls; text `#0A0A0A` on white.
+- **Minimal copy:** Short labels, single-line hero text, no long paragraphs.
+- **Simple layout:** Generous whitespace, hairline boundaries, clear hierarchy.
 
-**Key Characteristics:**
-- **Single Brand Voltage:** `{colors.primary}` (Rosso Corsa `#da291c`) reserved exclusively for the brand mark, primary CTAs, CISA KEV badges, and Critical (`9.0+`) KPI counters.
-- **Near-Black Telemetry Floor:** `{colors.canvas}` (`#181818`) base with `{colors.canvas-elevated}` (`#303030`) panels and `{colors.canvas-inset}` (`#121212`) code/manifest wells—never pure `#000000` page backgrounds and no white marketing bands.
-- **Typography Pairing:** **Inter** (open-source substitute for FerrariSans, weight `500` for display headings, `700` for tabular KPI numbers and uppercase CTAs) paired with **JetBrains Mono** for CVE IDs, dependency manifests, and remediation commands.
-- **Sharp Precision Geometry:** `{rounded.none}` (`0px`) on all CTA buttons, KPI cards, icon frames, feed tables, and workstation panels; `{rounded.sm}` (`4px`) on form inputs; `{rounded.full}` (`9999px`) reserved strictly for compact status pills (`KEV`, `CRITICAL`, `HIGH`).
-- **Hairline Elevation:** Depth comes from surface brightness steps (`#121212` -> `#181818` -> `#303030`) and `1px` hairline borders—zero drop-shadow clutter.
+## Brand Icon
 
-## Brand Mark & App Icon
-
-Helena uses a dedicated custom app icon stored in `static/icon.svg` (or `static/icon.png` if provided as raster artwork) to establish an authoritative, Cavallino-inspired Scuderia badge across every surface:
-
-| Surface | Component Token | Dimensions & Framing | Placement & Behavior |
-| :--- | :--- | :--- | :--- |
-| **Browser Tab** | `<link rel="icon">` | `32px × 32px` SVG/PNG | Loaded in `templates/base.html` via `url_for('static', filename='icon.svg')`. |
-| **Top Navigation** | `{components.brand-icon-lockup}` | `28px × 28px` icon + `12px` gap + `HELENA` wordmark | Left slot of the `64px` top bar; links back to `/` (Landing) or `/dashboard`. |
-| **Landing Hero** | `{components.brand-icon-hero}` | `48px × 48px` inside a `0px`-sharp `#303030` frame (`1px solid #454545`) | Positioned directly above the hero eyebrow badge on `/`. |
-| **Chatbot Analyst** | `{components.brand-icon-avatar}` | `24px × 24px` inside a `0px`-sharp `#181818` frame (`1px solid #454545`) | Paired with `HELENA ANALYST` header on every assistant triage response card. |
-
-### Icon Styling Rules
-- **Sharp Framing:** Never crop the app icon inside a circle (`border-radius: 50%`). Always render inside `{rounded.none}` (`0px`) containers with `object-contain` so no edges of the emblem are clipped.
-- **Contrast:** Ensure the icon reads clearly against both `#181818` (`canvas`) and `#303030` (`canvas-elevated`).
-- **Graceful Fallback:** Include an `onerror` fallback or default inline geometric SVG emblem (a sharp Rosso Corsa `#da291c` & white `#ffffff` shield/crosshair mark) so the UI never displays a broken image icon before the user drops their custom file into `static/icon.svg`.
+Use the available icon asset: **`helena.svg`** (project root: `/home/sironcy/Documents/Code/PrakWeb/helena/helena.svg`).
+- Serve/use it as the app icon (e.g. copy/export to `static/icon.svg` and reference via `url_for('static', filename='icon.svg')` in templates).
+- Apply as favicon, navbar lockup, landing hero mark, and chatbot/assistant avatar per component tokens.
+- Render with `object-fit: contain` (no cropping/distortion). Keep framing clean and readable on dark glass surfaces.
+- Provide a simple inline SVG fallback if the asset fails to load.
 
 ## Colors
 
-### Brand & Primary Voltage
-- **Rosso Corsa** (`{colors.primary}` — #da291c): Brand mark accent, primary CTA fill (`ANALYZE EXPLOITABILITY`), `KEV` active-exploit pills, and `CRITICAL` KPI numerals.
-- **Rosso Corsa Active** (`{colors.primary-active}` — #b01e0a): Button press state.
-- **Rosso Corsa Hover** (`{colors.primary-hover}` — #9d2211): Button hover fill.
-- **Focus Ring Yellow** (`{colors.focus-ring}` — #f6e500): High-contrast keyboard accessibility outline (`2px solid #f6e500`).
+### Token graph (palette → semantic → component)
+Concrete colors live only in `palette.*`. `semantic.*` roles map palette to meaning. Components reference semantic tokens, never raw literals, so the theme can be re-paired without rewriting components.
 
-### Surfaces & Hairlines
-- **Canvas** (`{colors.canvas}` — #181818): Main application background and CVE feed rows.
-- **Canvas Elevated** (`{colors.canvas-elevated}` — #303030): KPI cards, triage workstation panel, and default pill fills.
-- **Canvas Inset** (`{colors.canvas-inset}` — #121212): Monospace manifest textarea and AI triage Markdown output well.
-- **Hairline** (`{colors.hairline}` — #303030): Row dividers and section separators.
-- **Hairline Strong** (`{colors.hairline-strong}` — #454545): 1px structural borders around elevated panels, icon frames, and inputs.
+### Accent & Text
+- **Accent white:** `{semantic.accent}` (`#FFFFFF`) — primary CTAs, filled controls, major headers. Text on accent: `{semantic.on-accent}` (`#0A0A0A`).
+- **Text primary/secondary/tertiary/muted:** `{semantic.text-primary}` / `{semantic.text-secondary}` / `{semantic.text-tertiary}` / `{semantic.text-muted}`.
 
-### Text Hierarchy
-- **Ink** (`{colors.ink}` — #ffffff): Primary headings, wordmark, CVE IDs, KPI numerals, and active labels.
-- **Body** (`{colors.body}` — #969696): CVE descriptions, secondary metadata, and AI narrative text.
-- **Muted** (`{colors.muted}` — #666666): Timestamps, placeholders, and disabled controls.
+### Surfaces & Glass
+- **Canvas:** `{semantic.surface}` base (`#131313`), `{semantic.surface-lowest}` (`#0e0e0e`), `{semantic.surface-bright}` (`#3a3939`) for panels.
+- **Glass fills/borders:** `{glass.fill}`, `{glass.fill-secondary}`, `{glass.border-hairline}`, `{glass.border-subtle}`, `{glass.border-accent}`, `{glass.border-focus}`.
+- **Depth:** `{glass.blur-base}` / `{glass.blur-navbar}` plus ambient glow layers. **No drop shadows** — depth via frosted glass, hairline highlights, and radial light fields.
 
-### Semantic Vulnerability & Triage Mapping
-- **Critical / CISA KEV** (`{colors.semantic-critical}` — #da291c): CVSS `9.0–10.0`, `KEV` actively exploited badge, and `CRITICAL` effective risk verdict.
-- **High Severity** (`{colors.semantic-high}` — #f13a2c): CVSS `7.0–8.9` and `HIGH` effective risk verdict.
-- **Medium Severity** (`{colors.semantic-medium}` — #4c98b9): CVSS `4.0–6.9` and informational tags.
-- **Mitigated / Low** (`{colors.semantic-low}` — #03904a): CVSS `0.1–3.9` and `MITIGATED / LOW` contextual triage verdicts.
+### Semantic severity
+- `semantic.critical` — CVSS 9.0+ / KEV active exploit (only hue in the system, kept minimal).
 
 ## Typography
 
-Load **Inter** (`400, 500, 600, 700`) and **JetBrains Mono** (`400, 500, 700`) via Google Fonts CDN in `templates/base.html`.
+Three typefaces, each with a defined role. Load via Google Fonts CDN in `templates/base.html`: Space Grotesk, Outfit, JetBrains Mono.
 
-| Token | Font | Size | Weight | Line Height | Tracking | Usage |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `{typography.display-mega}` | Inter | 56px | 500 | 1.08 | -1.12px | Landing page hero headline |
-| `{typography.display-lg}` | Inter | 32px | 500 | 1.15 | -0.64px | Page headers / main section titles |
-| `{typography.display-md}` | Inter | 22px | 500 | 1.3 | -0.22px | Workstation panel heading |
-| `{typography.number-display}` | Inter | 44px | 700 | 1.0 | -1.1px | Top KPI telemetry numbers (`tabular-nums`) |
-| `{typography.title-md}` | Inter | 16px | 700 | 1.25 | 0 | Report section headings |
-| `{typography.body-md}` | Inter | 14px | 400 | 1.5 | 0 | Standard form inputs & body copy |
-| `{typography.body-sm}` | Inter | 13px | 400 | 1.45 | 0 | CVE descriptions & report prose |
-| `{typography.code-mono}` | JetBrains Mono | 13px | 500 | 1.45 | 0 | CVE IDs, manifests, `pip`/`npm` fix commands |
-| `{typography.caption-uppercase}` | Inter | 11px | 600 | 1.3 | 1.1px (uppercase) | KPI labels, table headers, severity pills |
-| `{typography.button}` | Inter | 13px | 700 | 1.0 | 1.4px (uppercase) | Primary Rosso Corsa CTA & outline buttons |
-| `{typography.nav-link}` | Inter | 12px | 600 | 1.4 | 0.8px (uppercase) | Top navigation telemetry status items |
+| Token | Use |
+| :--- | :--- |
+| `{typography.display-hero}` / `{typography.display-hero-mobile}` | Hero headline |
+| `{typography.headline-lg}` / `{typography.headline-lg-mobile}` | Page/section titles |
+| `{typography.headline-md}` / `{typography.headline-sm}` | Card and block titles |
+| `{typography.body-default}` / `{typography.body-sm}` | UI and report text |
+| `{typography.code-default}` / `{typography.code-status}` / `{typography.code-micro}` | CVE IDs, manifests, commands, telemetry |
+| `{typography.label-action}` / `{typography.label-badge}` | Small labels, badges, buttons |
+| Headers use snug vertical bounds and `-0.02em` tracking; body uses `1.6` line-height ratio.
 
-## Layout & Grid Architecture
+## Liquid Glass & Components
 
-- **Max Container Width:** `1360px` centered with `24px` (`{spacing.sm}`) horizontal padding.
-- **8px Spacing Ladder:** `xxxs` 4px · `xxs` 8px · `xs` 16px · `sm` 24px · `md` 32px · `lg` 48px · `xl` 64px.
-- **Shared Top Telemetry Bar (`64px` height):** Full-width `#181818` header with `1px solid #303030` bottom border. Left: `{components.brand-icon-lockup}` (`28px × 28px` Helena icon + `HELENA` uppercase wordmark). Center: route links (`DASHBOARD`, `CONFIG ANALYST`). Right: live telemetry readouts (`LAST SYNC` and `ENGINE`).
+### Material
+- Use `backdrop-filter: {glass.blur-base}` (or navbar variant) on floating/translucent surfaces.
+- Pair blur with semi-transparent monochrome fills and hairline alpha-white borders (`{glass.border-hairline}`).
+- Add a `1px` top inset edge (`{glass.border-inset-top}`) for edge illumination on cards; keep shadows off.
+
+### Floating Navbar
+- Use `{components.floating-navbar}`: glass, `backdrop-filter: blur(32px)`, pill-shaped, hairline bottom border, floating/sticky above content.
+- Contents: brand lockup (`helena.svg` + "HELENA"), minimal nav links, compact status items. Keep it uncluttered.
+
+### Chatbot Input & Button
+- Use `{components.chat-input-bar}` as a floating glass composer at the bottom of the chat area.
+- Inside: `{components.chat-input}` (monochrome glass) + `{components.chat-send-button}` (white fill, black text, pill).
+- Keep placeholder/helper text short (single line).
+
+### Buttons & Inputs
+- Primary actions: `{components.glass-button-primary}` (white fill `#FFFFFF`, black text, pill-shaped, `12px 24px`).
+- Secondary/ghost actions: `{components.glass-button-secondary}` (translucent glass, hairline border).
+- Inputs/textareas: glass surfaces, `16px` radius, `56px` height, focus border `{glass.border-focus}`; no colored glow.
+
+### Cards & Data
+- KPI/panels/feed containers use glass cards with `24px` radius, hairline borders, top inset edge highlight.
+- Use monospace for technical identifiers/commands; keep rows compact and scannable.
+
+## Layout & Content
+
+- **Container:** max width `1280px` centered, `24px` (`1.5rem`) gutters, `32px` (`2rem`) margins desktop.
+- **Spacing:** use the spacing scale (`{spacing.*}`) consistently; 8-point baseline grid.
+- **Landing hero:** icon + short headline + one short supporting line (max) + one primary CTA. No multi-paragraph blocks.
+- **General:** prioritize clarity and whitespace; remove non-essential decoration and copy.
 
 ## Do's and Don'ts
 
 ### Do
-- Keep `{rounded.none}` (`0px`) on every button, KPI card, app icon frame, feed container, and workstation panel for crisp Scuderia engineering precision.
-- Reserve `{colors.primary}` (`#da291c`) strictly for the brand emblem, primary CTAs, `KEV` pills, and `CRITICAL` telemetry metrics so urgent threats command instant visual focus.
-- Use `tabular-nums` on all CVSS scores, timestamps, and KPI counters so numbers align vertically.
-- Style Markdown code blocks inside the triage report with `#181818` background, `1px solid #454545` border, `0px` corners, and `JetBrains Mono` so upgrade commands are easy to spot and copy.
+- Use `helena.svg` for brand iconography (favicon, navbar, hero, assistant avatar).
+- Keep surfaces translucent with blur for navbar, chat composer, and floating panels.
+- Use `{semantic.accent}` white sparingly for actions; keep the rest neutral off-white/gray on dark.
+- Keep text minimal and direct; favor single-line supporting copy.
+- Ensure 44px minimum tap targets for interactive controls.
+- Use zero-saturation only; no chromatic accent colors except critical severity.
 
 ### Don't
-- Do **not** clip the Helena app icon inside a circular avatar (`rounded-full`)—keep icon frames sharp at `0px`.
-- Do **not** include white editorial bands, car photography heroes, or marketing footers from the original brand guide.
-- Do **not** use rounded pill buttons (`border-radius: 9999px` is strictly for small status badges like `KEV` and `CRITICAL`).
-- Do **not** use drop shadows (`box-shadow`) for card elevation—rely on `#121212` / `#181818` / `#303030` surface contrast and `1px` hairlines.
-- Do **not** use pure `#000000` for the main page floor; keep `#181818` as the base canvas.
+- Don't add long landing-page paragraphs or dense marketing copy.
+- Don't use heavy opaque blocks where glass layering fits (navbar/chat composer should feel floating).
+- Don't introduce chromatic accent colors (blue/red/green) outside critical severity state.
+- Don't use drop shadows (`box-shadow`) — depth via glass layering and hairline boundaries only.
+- Don't crop or distort `helena.svg`; keep it contained and legible.
