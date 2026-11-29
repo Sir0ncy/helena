@@ -18,9 +18,6 @@
             <circle cx="16" cy="16" r="14.5" stroke="currentColor" stroke-opacity="0.35"/>
             <path d="M9 23V9h3.5l7 10V9H23v14h-3.5l-7-10v10H9Z" fill="currentColor"/>
           </svg>
-        </div>
-        <div class="inline-flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high/40 backdrop-blur-md">
-        </div>
       </div>
 
       <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold max-w-2xl">
@@ -46,14 +43,6 @@
           <span>OPEN CHATBOT</span>
         </a>
       </div>
-
-      <!-- Live SQLite proof-of-life (zero LLM calls) -->
-      <div class="mt-space-lg flex items-center justify-center">
-        <p class="font-code-micro text-code-micro text-on-surface-variant/40 tracking-widest uppercase select-none">
-          KEV FEED ACTIVE • {{ '{:,}'.format(total_cves) }} CVES TRACKED • {{ '{:,}'.format(kev_total) }} KEV • LAST SYNC {{ last_synced_at }}
-        </p>
-      </div>
-
     </div>
   </div>
 </main>

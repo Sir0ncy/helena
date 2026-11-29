@@ -70,8 +70,10 @@
   </script>
   <style>
     html, body { margin: 0; padding: 0; }
-    body { overscroll-behavior: none; }
-    ::-webkit-scrollbar { display: none; }
+    body { overscroll-behavior: none; scrollbar-width: none; }
+    @supports not (scrollbar-width: none) {
+      ::-webkit-scrollbar { display: none; }
+    }
   </style>
 </head>
 <body class="bg-surface font-body-default text-on-surface antialiased selection:bg-surface-variant selection:text-primary min-h-screen flex flex-col justify-between">
