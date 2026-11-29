@@ -1,15 +1,277 @@
 {% extends "base.html" %}
 {% block title %}HELENA — Telemetry Dashboard{% endblock %}
 {% block content %}
-<main class="w-full pt-24 bg-surface flex-1 flex items-center justify-center">
-  <div class="max-w-2xl mx-auto px-margin text-center">
-    <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • TELEMETRY</span>
-    <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold mt-space-md">
-      Threat Dashboard
-    </h1>
-    <p class="font-body-default text-body-default text-on-surface-variant mt-space-md">
-      Severity charts and the live CVE feed land here in the next milestone.
-    </p>
+<main class="w-full pt-24 pb-space-xl bg-surface flex-1">
+  <div class="max-w-5xl mx-auto px-margin">
+
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-space-md mb-space-lg">
+      <div>
+        <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • TELEMETRY</span>
+        <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold mt-space-md">
+          Threat Dashboard
+        </h1>
+      </div>
+      <p id="feedStatus" class="font-code-micro text-code-micro text-on-surface-variant/40 tracking-widest uppercase">LOADING SQLITE FEED…</p>
+    </div>
+
+    <!-- KPI strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-space-md" aria-label="Telemetry summary">
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl px-space-lg py-space-lg">
+        <p class="font-code-micro text-code-micro text-on-surface-variant/60 tracking-widest uppercase">Reported 24H</p>
+        <p id="kpi24h" class="font-display-hero text-[34px] font-bold text-primary tabular-nums mt-space-sm">—</p>
+      </div>
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl px-space-lg py-space-lg">
+        <p class="font-code-micro text-code-micro text-on-surface-variant/60 tracking-widest uppercase">Critical • CVSS 9+</p>
+        <p id="kpiCritical" class="font-display-hero text-[34px] font-bold text-error tabular-nums mt-space-sm">—</p>
+      </div>
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl px-space-lg py-space-lg">
+        <p class="font-code-micro text-code-micro text-on-surface-variant/60 tracking-widest uppercase">KEV Tracked</p>
+        <p id="kpiKev" class="font-display-hero text-[34px] font-bold text-error tabular-nums mt-space-sm">—</p>
+      </div>
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl px-space-lg py-space-lg">
+        <p class="font-code-micro text-code-micro text-on-surface-variant/60 tracking-widest uppercase">High Severity</p>
+        <p id="kpiHigh" class="font-display-hero text-[34px] font-bold text-primary tabular-nums mt-space-sm">—</p>
+      </div>
+    </section>
+
+    <!-- Charts -->
+    <section class="grid md:grid-cols-2 gap-space-md mt-space-md" aria-label="Threat charts">
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+        <h2 class="font-headline-sm text-headline-sm text-primary">Severity Distribution</h2>
+        <p id="donutCount" class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">— TRACKED CVES</p>
+        <div class="relative h-[220px] mt-space-md">
+          <canvas id="severityChart" aria-label="Severity distribution donut chart" role="img"></canvas>
+          <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span id="donutTotal" class="font-display-hero text-[34px] font-bold text-primary tabular-nums leading-none">—</span>
+            <span class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">TOTAL</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-space-md mt-space-md">
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-error"></span>CRITICAL <span id="legendCritical">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-secondary"></span>HIGH <span id="legendHigh">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline"></span>MEDIUM <span id="legendMedium">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline-variant"></span>LOW <span id="legendLow">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-surface-variant"></span>UNRATED <span id="legendUnknown">—</span></span>
+        </div>
+      </div>
+
+      <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+        <h2 class="font-headline-sm text-headline-sm text-primary">7-Day Threat Velocity</h2>
+        <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">PUBLISHED IN LAST 7 DAYS</p>
+        <div class="h-[220px] mt-space-md">
+          <canvas id="velocityChart" aria-label="Seven day threat velocity bar chart" role="img"></canvas>
+        </div>
+        <div class="flex gap-space-md mt-space-md">
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline-variant"></span>CVES</span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-error"></span>KEV</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Threat feed -->
+    <section class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl mt-space-md overflow-hidden" aria-label="CVE threat feed">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-md p-space-lg border-b border-white/5">
+        <div>
+          <h2 class="font-headline-sm text-headline-sm text-primary">Threat Feed</h2>
+          <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">SORTED BY NEWEST • 25 PER PAGE</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-space-sm">
+          <input id="feedSearch" type="search" placeholder="Search CVE or keyword"
+                 class="h-10 w-full sm:w-56 rounded-full bg-white/[0.04] border border-white/10 px-space-md font-code-default text-code-default text-on-surface placeholder:text-outline focus:border-white/30 outline-none">
+          <button type="button" data-filter="ALL" aria-pressed="true" class="feed-filter rounded-full border border-transparent bg-primary px-space-md py-space-xs font-code-micro text-code-micro text-on-primary uppercase transition-colors">All</button>
+          <button type="button" data-filter="CRITICAL" aria-pressed="false" class="feed-filter rounded-full border px-space-md py-space-xs font-code-micro text-code-micro uppercase transition-colors">Critical</button>
+          <button type="button" data-filter="HIGH" aria-pressed="false" class="feed-filter rounded-full border px-space-md py-space-xs font-code-micro text-code-micro uppercase transition-colors">High</button>
+          <button type="button" data-filter="KEV" aria-pressed="false" class="feed-filter rounded-full border px-space-md py-space-xs font-code-micro text-code-micro uppercase transition-colors">KEV Only</button>
+        </div>
+      </div>
+
+      <div class="hidden md:grid grid-cols-[150px_120px_90px_1fr_110px_140px] gap-space-md px-space-lg py-space-sm font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase border-b border-white/5">
+        <span>CVE ID</span><span>Severity</span><span>Exploit</span><span>Summary</span><span>Published</span><span class="text-right">Action</span>
+      </div>
+
+      <div id="feedRows"></div>
+
+      <p id="feedEmpty" class="hidden px-space-lg py-space-lg font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase">No matching CVEs</p>
+
+      <div class="flex items-center justify-between gap-space-sm px-space-lg py-space-md border-t border-white/5">
+        <button type="button" id="prevPage" class="rounded-full border border-white/10 px-space-md py-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase tracking-wider transition-colors hover:text-primary hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none">← Prev</button>
+        <span id="pageInfo" class="font-code-micro text-code-micro text-on-surface-variant/60 uppercase tracking-wider">Page 1 / 1</span>
+        <button type="button" id="nextPage" class="rounded-full border border-white/10 px-space-md py-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase tracking-wider transition-colors hover:text-primary hover:bg-surface-container-high disabled:opacity-30 disabled:pointer-events-none">Next →</button>
+      </div>
+    </section>
   </div>
 </main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const feedRows = document.getElementById('feedRows');
+  const feedSearch = document.getElementById('feedSearch');
+  const emptyState = document.getElementById('feedEmpty');
+  const status = document.getElementById('feedStatus');
+  const pageInfo = document.getElementById('pageInfo');
+  const prevPage = document.getElementById('prevPage');
+  const nextPage = document.getElementById('nextPage');
+  let activeFilter = 'ALL';
+  let currentPage = 1;
+  const perPage = 25;
+  let charts = [];
+  let chartsRendered = false;
+  let debounce;
+
+  const fmt = value => Number(value || 0).toLocaleString('en-US');
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  function badge(text, critical) {
+    const tone = critical
+      ? 'border-error/25 bg-error/10 text-error'
+      : 'border-white/10 bg-white/[0.05] text-on-surface';
+    return el('span', `inline-block rounded-full border px-space-sm py-space-xs font-code-micro text-code-micro uppercase ${tone}`, text);
+  }
+
+  function renderFeed(cves) {
+    feedRows.replaceChildren();
+    emptyState.classList.toggle('hidden', cves.length > 0);
+    cves.forEach(cve => {
+      const row = el('div', 'grid md:grid-cols-[150px_120px_90px_1fr_110px_140px] gap-space-md items-center px-space-lg py-space-md border-b border-white/5 hover:bg-white/[0.03] transition-colors');
+      const idLink = el('a', 'font-code-default text-code-default text-primary hover:text-secondary transition-colors', cve.cve_id);
+      idLink.href = '/cve/' + encodeURIComponent(cve.cve_id);
+      const idCell = el('span', '', '');
+      idCell.append(idLink);
+      row.append(
+        idCell,
+        el('span', '', ''),
+        el('span', '', ''),
+        el('span', 'font-body-default text-[14px] text-on-surface-variant truncate', cve.description || 'No description available'),
+        el('span', 'font-code-micro text-code-micro text-on-surface-variant/60', (cve.published_at || '').slice(0, 10)),
+        el('span', '', '')
+      );
+      row.children[1].append(badge(
+        cve.severity === 'UNKNOWN' ? 'UNRATED' : `${cve.severity || 'UNRATED'} ${cve.cvss_score ?? ''}`.trim(),
+        cve.severity === 'CRITICAL'
+      ));
+      if (cve.is_kev) row.children[2].append(badge('KEV', true));
+      else row.children[2].append(el('span', 'font-code-micro text-code-micro text-on-surface-variant/40', '—'));
+      const link = el('a', 'font-code-micro text-code-micro text-primary uppercase tracking-wider text-right hover:text-secondary transition-colors', 'Analyze →');
+      link.href = '/chatbot?cve=' + encodeURIComponent(cve.cve_id);
+      row.children[5].append(link);
+      feedRows.append(row);
+    });
+  }
+
+  function renderCharts(data) {
+    if (!window.Chart) return;
+    charts.forEach(chart => chart.destroy());
+    charts = [];
+    Chart.defaults.font.family = "'JetBrains Mono', ui-monospace, monospace";
+    Chart.defaults.font.size = 11;
+    Chart.defaults.color = '#8e9192';
+    const breakdown = data.severity_breakdown;
+    charts.push(new Chart(document.getElementById('severityChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'],
+        datasets: [{
+          data: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'].map(key => breakdown[key]),
+          backgroundColor: ['#ffb4ab', '#c7c6c6', '#8e9192', '#444748', '#353434'],
+          borderWidth: 0,
+          hoverOffset: 4
+        }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '74%', plugins: { legend: { display: false } } }
+    }));
+    charts.push(new Chart(document.getElementById('velocityChart'), {
+      type: 'bar',
+      data: {
+        labels: data.daily_velocity.map(day => day.date.slice(5)),
+        datasets: [
+          { label: 'CVEs', data: data.daily_velocity.map(day => day.total), backgroundColor: '#525252', borderRadius: 0, barPercentage: 0.6 },
+          { label: 'KEV', data: data.daily_velocity.map(day => day.kev), backgroundColor: '#ffb4ab', borderRadius: 0, barPercentage: 0.6 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { display: false }, border: { color: 'rgba(255,255,255,0.05)' } },
+          y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { precision: 0 } }
+        },
+        plugins: { legend: { display: false } }
+      }
+    }));
+  }
+
+  async function load(page = currentPage) {
+    const params = new URLSearchParams();
+    const query = feedSearch.value.trim();
+    if (query) params.set('q', query);
+    if (activeFilter === 'KEV') params.set('kev_only', 'true');
+    else if (activeFilter !== 'ALL') params.set('severity', activeFilter);
+    params.set('page', page);
+    params.set('per_page', perPage);
+    try {
+      const response = await fetch('/api/cves?' + params);
+      if (!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      const stats = data.stats;
+      const paging = data.pagination;
+      currentPage = paging.page;
+      document.getElementById('kpi24h').textContent = fmt(stats.reported_24h);
+      document.getElementById('kpiCritical').textContent = fmt(stats.critical_count);
+      document.getElementById('kpiKev').textContent = fmt(stats.kev_active_count);
+      document.getElementById('kpiHigh').textContent = fmt(stats.high_count);
+      document.getElementById('donutTotal').textContent = fmt(stats.total_cves);
+      document.getElementById('donutCount').textContent = fmt(stats.total_cves) + ' TRACKED CVES';
+      for (const key of ['Critical', 'High', 'Medium', 'Low', 'Unknown']) {
+        document.getElementById('legend' + key).textContent = fmt(data.severity_breakdown[key.toUpperCase()]);
+      }
+      status.textContent = 'LIVE SQLITE FEED • PAGE ' + paging.page + '/' + paging.pages + ' • ' + fmt(paging.total) + ' MATCHES';
+      pageInfo.textContent = 'Page ' + paging.page + ' / ' + paging.pages + ' • ' + fmt(paging.total) + ' CVEs';
+      prevPage.disabled = paging.page <= 1;
+      nextPage.disabled = paging.page >= paging.pages;
+      renderFeed(data.cves);
+      if (!chartsRendered) {
+        renderCharts(data);
+        chartsRendered = true;
+      }
+    } catch (error) {
+      status.textContent = 'DATA UNAVAILABLE • RETRY LATER';
+      emptyState.textContent = 'DATA UNAVAILABLE • RETRY LATER';
+      emptyState.classList.remove('hidden');
+    }
+  }
+
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(other => {
+        const on = other === button;
+        other.setAttribute('aria-pressed', String(on));
+        other.classList.toggle('bg-primary', on);
+        other.classList.toggle('text-on-primary', on);
+        other.classList.toggle('border-transparent', on);
+        other.classList.toggle('border-white/10', !on);
+        other.classList.toggle('text-on-surface-variant', !on);
+      });
+      currentPage = 1;
+      load(1);
+    });
+  });
+
+  feedSearch.addEventListener('input', () => {
+    clearTimeout(debounce);
+    debounce = setTimeout(() => {
+      currentPage = 1;
+      load(1);
+    }, 250);
+  });
+
+  prevPage.addEventListener('click', () => load(currentPage - 1));
+  nextPage.addEventListener('click', () => load(currentPage + 1));
+
+  load(1);
+</script>
 {% endblock %}
