@@ -7,7 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='icon.svg') }}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Outfit:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..1000&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -38,10 +38,10 @@
             display: ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
             "display-hero": ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
             "headline-sm": ["Space Grotesk", "system-ui", "-apple-system", "sans-serif"],
-            body: ["Outfit", "system-ui", "-apple-system", "sans-serif"],
-            "body-default": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
-            "label-action": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
-            "label-badge": ["Outfit", "system-ui", "-apple-system", "sans-serif"],
+            body: ["DM Sans", "system-ui", "-apple-system", "sans-serif"],
+            "body-default": ["DM Sans", "system-ui", "-apple-system", "sans-serif"],
+            "label-action": ["DM Sans", "system-ui", "-apple-system", "sans-serif"],
+            "label-badge": ["DM Sans", "system-ui", "-apple-system", "sans-serif"],
             mono: ["JetBrains Mono", "ui-monospace", "monospace"],
             "code-default": ["JetBrains Mono", "ui-monospace", "monospace"],
             "code-status": ["JetBrains Mono", "ui-monospace", "monospace"],
@@ -70,7 +70,7 @@
   </script>
   <style>
     html, body { margin: 0; padding: 0; }
-    body { overscroll-behavior: none; scrollbar-width: none; }
+    body { overscroll-behavior: none; scrollbar-width: none; font-size-adjust: from-font; line-height: 1.5; }
     @supports not (scrollbar-width: none) {
       ::-webkit-scrollbar { display: none; }
     }

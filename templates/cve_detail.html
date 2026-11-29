@@ -4,8 +4,6 @@
 <main class="w-full pt-24 pb-space-xl bg-surface flex-1">
   <div class="max-w-5xl mx-auto px-margin">
     <div class="flex items-center justify-between gap-space-md mb-space-lg">
-      <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • CVE DETAIL</span>
-      <a href="/dashboard" class="font-code-micro text-code-micro text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors">← Dashboard</a>
     </div>
 
     {% if not cve %}
@@ -37,6 +35,19 @@
           <p class="font-body-default text-body-default text-on-surface-variant mt-space-sm leading-relaxed">{{ cve.description or 'No description recorded.' }}</p>
           {% if cve.cvss_vector %}
           <pre class="mt-space-md overflow-x-auto rounded-2xl border border-white/5 bg-surface-container-lowest p-space-md font-code-default text-code-default text-primary">{{ cve.cvss_vector }}</pre>
+          {% if cve.vector_parts %}
+          <div class="mt-space-md grid sm:grid-cols-2 gap-space-sm">
+            {% for part in cve.vector_parts %}
+            <div class="rounded-2xl border border-white/5 bg-surface-container-low px-space-md py-space-sm">
+              <div class="flex items-baseline justify-between gap-space-sm">
+                <span class="font-code-micro text-code-micro text-primary uppercase tracking-wider">{{ part.code }}:{{ part.value }}</span>
+                <span class="font-code-default text-[12px] text-on-surface-variant">{{ part.label }}</span>
+              </div>
+              <p class="font-code-micro text-code-micro text-on-surface-variant/50 uppercase tracking-wider mt-space-xs">{{ part.name }}</p>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
           {% endif %}
         </div>
 
@@ -82,7 +93,7 @@
           {% else %}
           <p class="font-body-default text-[14px] text-on-surface-variant mt-space-md">No mitigation text stored in the local database for this CVE. See references for vendor advisory links.</p>
           {% endif %}
-          <a href="/chatbot?cve={{ cve.cve_id }}" class="inline-block mt-space-md rounded-full bg-primary px-space-md py-space-sm font-label-action text-label-action text-on-primary">ANALYZE WITH CHATBOT →</a>
+          <a href="/chatbot?cve={{ cve.cve_id }}" class="inline-block mt-space-md rounded-full bg-primary px-space-md py-space-sm font-label-action text-label-action text-on-primary">ANALYZE WITH CHATBOT</a>
         </div>
       </section>
 

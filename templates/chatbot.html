@@ -1,18 +1,462 @@
 {% extends "base.html" %}
 {% block title %}HELENA — Config Analyst{% endblock %}
 {% block content %}
-<main class="w-full pt-24 bg-surface flex-1 flex items-center justify-center">
-  <div class="max-w-2xl mx-auto px-margin text-center">
-    <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • CONFIG ANALYST</span>
-    <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold mt-space-md">
-      AI Triage Workstation
-    </h1>
-    {% if target_cve %}
-    <p class="font-code-default text-error mt-space-md">{{ target_cve }}</p>
-    {% endif %}
-    <p class="font-body-default text-body-default text-on-surface-variant mt-space-md">
-      The analyst composer lands here in the next milestone.
-    </p>
+<style>
+  .md-body > * + * { margin-top: 0.75rem; }
+  .md-body h1, .md-body h2, .md-body h3 { font-family: "Space Grotesk", sans-serif; color: #e5e2e1; font-weight: 600; line-height: 1.3; }
+  .md-body h1 { font-size: 1.15rem; }
+  .md-body h2 { font-size: 1.05rem; }
+  .md-body h3 { font-size: 0.98rem; }
+  .md-body ul { list-style: disc; padding-left: 1.25rem; }
+  .md-body ol { list-style: decimal; padding-left: 1.25rem; }
+  .md-body li + li { margin-top: 0.25rem; }
+  .md-body code { font-family: "JetBrains Mono", monospace; font-size: 0.85em; background: rgba(255,255,255,0.08); padding: 0.1rem 0.3rem; border-radius: 0.2rem; }
+  .md-body pre { background: #0e0e0e; border: 1px solid rgba(255,255,255,0.05); padding: 0.9rem; overflow-x: auto; }
+  .md-body pre code { background: none; padding: 0; }
+  .md-body a { color: #ffffff; text-decoration: underline; overflow-wrap: anywhere; }
+  .md-body strong { color: #ffffff; }
+  .md-body p, .md-body li { text-wrap: pretty; }
+  .md-body h1, .md-body h2, .md-body h3 { text-wrap: balance; }
+  #composerInput { field-sizing: content; min-block-size: 1lh; max-block-size: 10lh; }
+  #historyList {
+    scrollbar-width: thin;
+    scrollbar-color: #444748 transparent;
+    scrollbar-gutter: stable;
+    overscroll-behavior: contain;
+  }
+  @supports not (scrollbar-color: auto) {
+    #historyList { scrollbar-width: auto; }
+    #historyList::-webkit-scrollbar { width: 6px; height: 6px; }
+    #historyList::-webkit-scrollbar-thumb { background: #444748; border-radius: 999px; }
+    #historyList::-webkit-scrollbar-track { background: transparent; }
+  }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgba(0,0,0,0.65); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
+</style>
+<main class="w-full pt-24 bg-surface flex-1">
+  <div class="max-w-5xl mx-auto px-margin pb-space-xl">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-space-md items-start">
+
+      <!-- Saved chats -->
+      <aside class="lg:col-span-3 min-w-0 order-2 lg:order-1 lg:sticky lg:top-28">
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-md space-y-space-md">
+          <button type="button" id="newChatBtn" class="w-full flex items-center justify-center gap-space-xs rounded-full bg-primary px-space-md py-space-sm font-label-action text-label-action text-on-primary hover:opacity-90 transition-opacity">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            NEW CHAT
+          </button>
+          <div class="space-y-space-xs">
+            <span class="block px-space-xs font-code-micro text-code-micro text-on-surface-variant/60 uppercase tracking-wider">Saved chats</span>
+            <div id="historyList" class="space-y-space-xs max-h-[55vh] overflow-y-auto">
+              <span class="block px-space-xs font-code-micro text-code-micro text-on-surface-variant/40 uppercase tracking-wider">No saved chats</span>
+            </div>
+            <button type="button" id="clearChatsBtn" class="hidden w-full text-left px-space-xs font-code-micro text-code-micro text-on-surface-variant/50 hover:text-error uppercase tracking-wider transition-colors">Clear all</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Conversation -->
+      <section class="lg:col-span-9 order-1 lg:order-2 min-w-0 flex flex-col min-h-[calc(100vh-10rem)]">
+        <div class="mb-space-md">
+          {% if target_cve %}
+          <p class="font-code-micro text-code-micro text-error tracking-wider uppercase">CONTEXT: {{ target_cve }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Greeting -->
+        <div class="flex items-start gap-space-md pb-space-lg">
+          <div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0 p-2">
+            <img src="{{ url_for('static', filename='icon.svg') }}" alt="Helena AI"
+                 class="w-6 h-6 object-contain brightness-0"
+                 onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+            <svg hidden class="w-6 h-6 text-on-primary" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="10.5" stroke="currentColor" stroke-opacity="0.35"/>
+              <path d="M7 17V7h3l5 8V7h3v10h-3l-5-8v8H7Z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display text-[1.375rem] font-semibold tracking-tight text-primary">Helena</h2>
+            <p class="font-body-default text-body-default text-on-surface-variant mt-space-xs">
+              Upload/paste a config file such as <span class="font-code-default text-code-default text-primary">docker-compose.yml</span>,
+              <span class="font-code-default text-code-default text-primary">package.json</span>, or
+              <span class="font-code-default text-code-default text-primary">requirements.txt</span>, and I’ll check it for known vulnerabilities.
+            </p>
+            <p id="chatStatus" class="font-code-micro text-code-micro text-on-surface-variant/40 uppercase tracking-wider mt-space-sm">READY</p>
+          </div>
+        </div>
+
+        <!-- Transcript -->
+        <div id="transcript" class="flex-1 space-y-space-md"></div>
+
+        <!-- Composer -->
+        <div class="sticky bottom-4 z-30 pt-space-md">
+          <div class="rounded-3xl border border-white/10 bg-surface-container-low/90 backdrop-blur-3xl p-space-sm space-y-space-md">
+            <div class="flex items-center justify-between px-space-sm pt-space-xs">
+              <label class="relative flex items-center gap-space-xs rounded-full border border-white/10 bg-surface-container-high/70 pl-space-md pr-space-sm py-space-xs">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+                <select id="modelSelect" aria-label="Model" class="appearance-none bg-transparent border-0 outline-none font-display text-[0.95rem] font-semibold tracking-tight text-primary cursor-pointer focus:ring-0 pr-space-md">
+                  {% for model in models %}
+                  <option class="bg-surface-container-high text-on-surface" value="{{ model }}" {% if model == default_model %}selected{% endif %}>{{ model }}</option>
+                  {% endfor %}
+                </select>
+                <svg class="pointer-events-none absolute right-space-sm w-3 h-3 text-on-surface-variant" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </label>
+              <span class="font-code-micro text-code-micro text-on-surface-variant/60 hidden md:inline">SHIFT + ENTER FOR MULTILINE</span>
+            </div>
+            <div class="flex items-end gap-space-xs rounded-3xl bg-surface-container-high/50 px-space-sm py-space-xs">
+              <input type="file" id="fileInput" class="hidden"
+                     accept=".yml,.yaml,.json,.txt,.env,.toml,.lock,.xml,.ini,.cfg,.conf,.md,text/*">
+              <button type="button" id="attachBtn" title="Load a config file into the message" aria-label="Load a config file into the message" class="p-space-xs rounded-full text-on-surface-variant hover:text-primary hover:bg-surface-container-highest transition-colors shrink-0">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+              </button>
+              <textarea id="composerInput" rows="1" placeholder="Paste your config or ask about a CVE..."
+                        class="flex-1 min-w-0 resize-none bg-transparent border-0 outline-none font-body-default text-body-default text-on-surface placeholder:text-outline px-space-xs py-space-xs focus:ring-0"></textarea>
+              <button type="button" id="sendBtn" title="Send message" aria-label="Send message" class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shrink-0 hover:opacity-90 active:scale-95 transition-all disabled:opacity-40">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+              </button>
+            </div>
+            <p id="fileNote" class="hidden px-space-sm font-code-micro text-code-micro text-on-surface-variant/50 uppercase tracking-wider"></p>
+          </div>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
+
+<dialog id="confirmDialog" closedby="any" aria-labelledby="confirmTitle"
+        class="w-[calc(100%-2rem)] max-w-sm rounded-3xl border border-white/10 bg-surface-container-low p-space-lg text-on-surface">
+  <form method="dialog" class="space-y-space-lg">
+    <div class="space-y-space-xs">
+      <h2 id="confirmTitle" class="font-display text-[1.25rem] font-semibold tracking-tight text-primary">Delete chat?</h2>
+      <p id="confirmMessage" class="font-body-default text-[0.875rem] text-on-surface-variant">This permanently removes the conversation and its messages.</p>
+    </div>
+    <div class="flex justify-end gap-space-sm">
+      <button value="cancel" autofocus class="rounded-full border border-white/10 px-space-md py-space-sm font-label-action text-label-action text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors">Cancel</button>
+      <button value="confirm" class="rounded-full bg-error px-space-md py-space-sm font-label-action text-label-action text-[#690005] hover:opacity-90 transition-opacity">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+<script>
+  const composer = document.getElementById('composerInput');
+  const transcript = document.getElementById('transcript');
+  const sendBtn = document.getElementById('sendBtn');
+  const modelSelect = document.getElementById('modelSelect');
+  const chatStatus = document.getElementById('chatStatus');
+  const targetCve = {{ (target_cve or '')|tojson }};
+  const MAX_INPUT = 30000;
+  let history = [];
+  let busy = false;
+  let sessionId = '';
+  let manifestName = '';
+  const makeSessionId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(16) + '-' + Math.random().toString(16).slice(2);
+  try { sessionId = localStorage.getItem('helena-session') || ''; } catch (_) {}
+  if (!sessionId) {
+    sessionId = makeSessionId();
+    try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+  }
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  };
+
+  const redact = text => text.replace(/(API_KEY|SECRET|TOKEN|PASSWORD)\s*=\s*\S+/gi, '$1=[REDACTED]');
+
+  const avatar = () => {
+    const box = el('div', 'w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0 p-1.5');
+    const img = el('img', 'w-full h-full object-contain brightness-0');
+    img.src = "{{ url_for('static', filename='icon.svg') }}";
+    img.alt = 'Helena AI';
+    box.append(img);
+    return box;
+  };
+
+  function addUserMessage(text) {
+    const turn = el('div', 'flex justify-end items-start gap-space-sm pl-8');
+    const column = el('div', 'min-w-0 max-w-2xl');
+    const head = el('div', 'mb-space-xs flex h-8 items-center justify-end');
+    head.append(el('span', 'font-display text-[1rem] font-semibold tracking-tight text-primary', 'You'));
+    const bubble = el('div', 'rounded-3xl border border-white/5 bg-surface-container-high/80 backdrop-blur-xl p-space-md min-w-0');
+    bubble.append(el('p', 'font-body-default text-[0.9375rem] text-on-surface break-words whitespace-pre-wrap', text));
+    column.append(head, bubble);
+    const who = el('div', 'w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0');
+    who.innerHTML = '<svg class="w-[18px] h-[18px] text-on-primary" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-7 2-7 4.5V20h14v-1.5C19 16 16 14 12 14Z"/></svg>';
+    turn.append(column, who);
+    transcript.append(turn);
+    turn.scrollIntoView({ block: 'nearest' });
+    return turn;
+  }
+
+  function addAssistantMessage(markdown, model) {
+    const turn = el('div', 'flex items-start gap-space-sm pr-4');
+    const column = el('div', 'min-w-0 max-w-2xl');
+    const head = el('div', 'mb-space-xs flex h-8 items-center gap-space-xs');
+    head.append(
+      el('span', 'w-2 h-2 rounded-full bg-primary'),
+      el('span', 'font-display text-[1.125rem] font-semibold tracking-tight text-primary', 'Helena')
+    );
+    const bubble = el('div', 'rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg min-w-0 space-y-space-sm');
+    const body = el('div', 'md-body font-body-default text-[0.9375rem] text-on-surface');
+    if (window.marked) {
+      const html = marked.parse(markdown);
+      if ('setHTML' in Element.prototype) {
+        body.setHTML(html);
+      } else if (window.DOMPurify) {
+        body.innerHTML = DOMPurify.sanitize(html);
+      } else {
+        body.textContent = markdown;
+      }
+    } else {
+      body.textContent = markdown;
+    }
+    bubble.append(body);
+    column.append(head, bubble);
+    if (model) {
+      column.append(el('p', 'font-code-micro text-code-micro text-on-surface-variant/40 uppercase tracking-wider mt-space-xs', model));
+    }
+    turn.append(avatar(), column);
+    transcript.append(turn);
+    turn.scrollIntoView({ block: 'nearest' });
+    return turn;
+  }
+
+  async function send() {
+    const raw = composer.value.trim();
+    if (!raw || busy) return;
+    const text = redact(raw);
+    busy = true;
+    sendBtn.disabled = true;
+    chatStatus.textContent = 'REQUEST IN FLIGHT • ' + modelSelect.value.toUpperCase();
+    composer.value = '';
+    addUserMessage(text);
+    const pending = addAssistantMessage('*Analyzing with ' + modelSelect.value + '…*');
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          user_input: text,
+          model: modelSelect.value,
+          session_id: sessionId,
+          manifest_name: manifestName || undefined,
+          cve: targetCve || undefined,
+          history
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || ('HTTP ' + response.status));
+      pending.remove();
+      addAssistantMessage(data.report || 'No response returned.', data.model_used);
+      history.push({ role: 'user', content: text }, { role: 'assistant', content: data.report || '' });
+      if (history.length > 16) history = history.slice(-16);
+      if (data.session_id) {
+        sessionId = data.session_id;
+        try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+      }
+      loadHistory();
+      chatStatus.textContent = 'READY • ' + data.model_used.toUpperCase();
+    } catch (error) {
+      pending.remove();
+      addAssistantMessage('**Request failed.** ' + error.message);
+      chatStatus.textContent = 'REQUEST FAILED • CHECK MODEL CONFIGURATION';
+    } finally {
+      busy = false;
+      sendBtn.disabled = false;
+      composer.focus();
+    }
+  }
+
+  composer.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      if (event.isComposing || event.keyCode === 229) return;
+      send();
+    }
+  });
+
+  const fileInput = document.getElementById('fileInput');
+  const fileNote = document.getElementById('fileNote');
+  document.getElementById('attachBtn').addEventListener('click', () => fileInput.click());
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    const text = await file.text();
+    if (text.length > MAX_INPUT) {
+      fileNote.textContent = file.name + ' is too large (' + text.length.toLocaleString() + ' chars, max ' + MAX_INPUT.toLocaleString() + ')';
+      fileNote.classList.remove('hidden');
+      fileInput.value = '';
+      return;
+    }
+    composer.value = text;
+    manifestName = file.name;
+    composer.dispatchEvent(new Event('input'));
+    fileNote.textContent = file.name + ' • ' + text.length.toLocaleString() + ' chars loaded';
+    fileNote.classList.remove('hidden');
+    composer.focus();
+    fileInput.value = '';
+  });
+
+  sendBtn.addEventListener('click', send);
+
+  modelSelect.addEventListener('change', () => {
+    chatStatus.textContent = 'READY • ' + modelSelect.value.toUpperCase();
+    try { localStorage.setItem('helena-model', modelSelect.value); } catch (_) {}
+  });
+
+  try {
+    const saved = localStorage.getItem('helena-model');
+    if (saved && [...modelSelect.options].some(option => option.value === saved)) {
+      modelSelect.value = saved;
+    }
+  } catch (_) {}
+  chatStatus.textContent = 'READY • ' + modelSelect.value.toUpperCase();
+
+  async function loadHistory() {
+    try {
+      const response = await fetch('/api/chat/sessions');
+      if (!response.ok) return;
+      const data = await response.json();
+      const list = document.getElementById('historyList');
+      const clearBtn = document.getElementById('clearChatsBtn');
+      list.replaceChildren();
+      if (!data.sessions.length) {
+        list.append(el('span', 'block px-space-xs font-code-micro text-code-micro text-on-surface-variant/40 uppercase tracking-wider', 'No saved chats'));
+        clearBtn.classList.add('hidden');
+        return;
+      }
+      clearBtn.classList.remove('hidden');
+      data.sessions.forEach(item => {
+        const active = item.id === sessionId;
+        const row = el('div', 'group flex items-start gap-space-xs rounded-2xl border transition-colors ' + (active ? 'bg-surface-container-high border-white/10' : 'border-transparent hover:bg-surface-container-high/50'));
+        const open = el('button', 'flex-1 min-w-0 text-left px-space-sm py-space-sm');
+        open.type = 'button';
+        open.title = item.title || 'Untitled';
+        open.append(
+          el('span', 'block font-display text-[0.95rem] font-semibold tracking-tight truncate ' + (active ? 'text-primary' : 'text-on-surface-variant'), item.title || 'Untitled')
+        );
+        open.addEventListener('click', () => openSession(item.id));
+        const remove = el('button', 'shrink-0 mt-space-xs mr-space-xs p-space-xs rounded-full text-on-surface-variant/40 hover:text-error hover:bg-surface-container-high transition-all opacity-0 group-hover:opacity-100');
+        remove.type = 'button';
+        remove.title = 'Delete chat';
+        remove.setAttribute('aria-label', 'Delete chat');
+        remove.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v6M14 10v6"/></svg>';
+        remove.addEventListener('click', event => {
+          event.stopPropagation();
+          deleteSession(item.id);
+        });
+        row.append(open, remove);
+        list.append(row);
+      });
+    } catch (_) {}
+  }
+
+  const confirmDialog = document.getElementById('confirmDialog');
+  let pendingConfirm = null;
+
+  function askConfirm(title, message, action) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    pendingConfirm = action;
+    confirmDialog.showModal();
+  }
+
+  confirmDialog.addEventListener('close', () => {
+    const action = pendingConfirm;
+    pendingConfirm = null;
+    const confirmed = confirmDialog.returnValue === 'confirm';
+    confirmDialog.returnValue = '';
+    if (confirmed && action) action();
+  });
+
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    let pressedOutside = false;
+    const outside = event => {
+      const rect = confirmDialog.getBoundingClientRect();
+      return event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+    };
+    confirmDialog.addEventListener('pointerdown', event => { pressedOutside = outside(event); });
+    confirmDialog.addEventListener('pointerup', event => {
+      if (pressedOutside && outside(event)) confirmDialog.close();
+    });
+  }
+
+  function deleteSession(id) {
+    if (busy) return;
+    askConfirm('Delete this chat?', 'This permanently removes the conversation and its messages.', async () => {
+      try {
+        const response = await fetch('/api/chat/sessions/' + encodeURIComponent(id), { method: 'DELETE' });
+        if (!response.ok) return;
+        if (id === sessionId) {
+          sessionId = makeSessionId();
+          try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+          transcript.replaceChildren();
+          history = [];
+          chatStatus.textContent = 'READY • ' + modelSelect.value.toUpperCase();
+        }
+        loadHistory();
+      } catch (_) {}
+    });
+  }
+
+  function clearAllChats() {
+    if (busy) return;
+    askConfirm('Delete all chats?', 'This permanently removes every saved conversation and its messages.', async () => {
+      try {
+        const response = await fetch('/api/chat/sessions', { method: 'DELETE' });
+        if (!response.ok) return;
+        sessionId = makeSessionId();
+        try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+        transcript.replaceChildren();
+        history = [];
+        chatStatus.textContent = 'READY • ' + modelSelect.value.toUpperCase();
+        loadHistory();
+      } catch (_) {}
+    });
+  }
+
+  async function openSession(id) {
+    if (busy) return;
+    try {
+      const response = await fetch('/api/chat/sessions/' + encodeURIComponent(id));
+      if (!response.ok) return;
+      const data = await response.json();
+      sessionId = id;
+      try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+      transcript.replaceChildren();
+      history = [];
+      data.messages.forEach(message => {
+        if (message.role === 'user') addUserMessage(message.content);
+        else addAssistantMessage(message.content, message.model || '');
+        history.push({ role: message.role, content: message.content });
+      });
+      if (data.messages.length) {
+        chatStatus.textContent = 'LOADED • ' + (data.session.title || 'CHAT').toUpperCase();
+      }
+      loadHistory();
+    } catch (_) {}
+  }
+
+  function newChat() {
+    sessionId = makeSessionId();
+    try { localStorage.setItem('helena-session', sessionId); } catch (_) {}
+    transcript.replaceChildren();
+    history = [];
+    composer.value = '';
+    manifestName = '';
+    fileNote.classList.add('hidden');
+    chatStatus.textContent = 'READY • ' + modelSelect.value.toUpperCase();
+    composer.focus();
+    loadHistory();
+  }
+
+  document.getElementById('newChatBtn').addEventListener('click', newChat);
+  document.getElementById('clearChatsBtn').addEventListener('click', clearAllChats);
+  loadHistory();
+  if (sessionId) openSession(sessionId);
+</script>
 {% endblock %}
