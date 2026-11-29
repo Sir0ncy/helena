@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}HELENA — {{ requested }}{% endblock %}
+{% block content %}
+<main class="w-full pt-24 pb-space-xl bg-surface flex-1">
+  <div class="max-w-5xl mx-auto px-margin">
+    <div class="flex items-center justify-between gap-space-md mb-space-lg">
+      <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • CVE DETAIL</span>
+      <a href="/dashboard" class="font-code-micro text-code-micro text-on-surface-variant hover:text-primary uppercase tracking-wider transition-colors">← Dashboard</a>
+    </div>
+
+    {% if not cve %}
+    <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg text-center">
+      <h1 class="font-display-hero text-display-hero-mobile md:text-[40px] text-primary tracking-tight font-bold">{{ requested }}</h1>
+      <p class="font-body-default text-body-default text-on-surface-variant mt-space-md">This CVE is not in the local database yet. Run the syncer or pick another entry from the feed.</p>
+      <a href="/dashboard" class="inline-block mt-space-lg rounded-full bg-primary px-space-md py-space-sm font-label-action text-label-action text-on-primary">BACK TO FEED</a>
+    </div>
+    {% else %}
+    <div class="mb-space-lg">
+      <h1 class="font-display-hero text-display-hero-mobile md:text-[40px] text-primary tracking-tight font-bold break-all">{{ cve.cve_id }}</h1>
+      <div class="flex flex-wrap items-center gap-space-sm mt-space-md">
+        <span class="inline-block rounded-full border px-space-sm py-space-xs font-code-micro text-code-micro uppercase {% if cve.severity == 'CRITICAL' %}border-error/25 bg-error/10 text-error{% else %}border-white/10 bg-white/[0.05] text-on-surface{% endif %}">
+          {{ cve.severity or 'UNRATED' }}{% if cve.cvss_score is not none %} {{ '%.1f'|format(cve.cvss_score) }}{% endif %}
+        </span>
+        {% if cve.is_kev %}
+        <span class="inline-block rounded-full border border-error/25 bg-error/10 px-space-sm py-space-xs font-code-micro text-code-micro text-error uppercase">CISA KEV</span>
+        {% endif %}
+        {% if cve.attack_vector %}
+        <span class="inline-block rounded-full border border-white/10 bg-white/[0.05] px-space-sm py-space-xs font-code-micro text-code-micro text-on-surface uppercase">AV: {{ cve.attack_vector }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="grid lg:grid-cols-12 gap-space-md items-start">
+      <section class="lg:col-span-8 min-w-0 space-y-space-md">
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+          <h2 class="font-headline-sm text-headline-sm text-primary">Description</h2>
+          <p class="font-body-default text-body-default text-on-surface-variant mt-space-sm leading-relaxed">{{ cve.description or 'No description recorded.' }}</p>
+          {% if cve.cvss_vector %}
+          <pre class="mt-space-md overflow-x-auto rounded-2xl border border-white/5 bg-surface-container-lowest p-space-md font-code-default text-code-default text-primary">{{ cve.cvss_vector }}</pre>
+          {% endif %}
+        </div>
+
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+          <h2 class="font-headline-sm text-headline-sm text-primary">Affected software</h2>
+          <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">FROM NVD CONFIGURATIONS</p>
+          {% set cpe = cve.affected.get('cpe', []) %}
+          {% set affected = cve.affected.get('affected', []) %}
+          {% if cpe or affected %}
+          <ul class="mt-space-md space-y-space-sm">
+            {% for item in cpe %}
+            <li class="rounded-2xl border border-white/5 bg-surface-container-low px-space-md py-space-sm">
+              <span class="font-code-default text-code-default text-primary break-all">{{ item.criteria }}</span>
+              <span class="font-code-micro text-code-micro text-on-surface-variant/70">
+                {% if item.versionStartIncluding %} ≥ {{ item.versionStartIncluding }}{% endif %}
+                {% if item.versionStartExcluding %} > {{ item.versionStartExcluding }}{% endif %}
+                {% if item.versionEndExcluding %} &lt; {{ item.versionEndExcluding }}{% endif %}
+                {% if item.versionEndIncluding %} ≤ {{ item.versionEndIncluding }}{% endif %}
+              </span>
+            </li>
+            {% endfor %}
+            {% for item in affected %}
+            <li class="rounded-2xl border border-white/5 bg-surface-container-low px-space-md py-space-sm">
+              <span class="font-code-default text-code-default text-primary">{{ item.vendor or item.collectionURL or 'Vendor' }} — {{ item.product or item.packageName or 'product' }}</span>
+              {% if item.versions %}
+              <span class="block font-code-micro text-code-micro text-on-surface-variant/70 mt-space-xs break-all">versions: {{ item.versions | map(attribute='version') | join(', ') }}</span>
+              {% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="font-body-default text-[14px] text-on-surface-variant mt-space-md">No affected products recorded in the local NVD data.</p>
+          {% endif %}
+        </div>
+
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+          <h2 class="font-headline-sm text-headline-sm text-primary">Mitigation (local database only)</h2>
+          {% if cve.solution %}
+          <pre class="mt-space-md whitespace-pre-wrap rounded-2xl border border-white/5 bg-surface-container-lowest p-space-md font-body-default text-[14px] text-on-surface">{{ cve.solution }}</pre>
+          {% elif cve.kev and cve.kev.required_action %}
+          <p class="font-body-default text-body-default text-on-surface-variant mt-space-md">{{ cve.kev.required_action }}</p>
+          <p class="font-code-micro text-code-micro text-error uppercase tracking-wider mt-space-sm">KEV due date: {{ cve.kev.due_date }} • added {{ cve.kev.date_added }}</p>
+          {% else %}
+          <p class="font-body-default text-[14px] text-on-surface-variant mt-space-md">No mitigation text stored in the local database for this CVE. See references for vendor advisory links.</p>
+          {% endif %}
+          <a href="/chatbot?cve={{ cve.cve_id }}" class="inline-block mt-space-md rounded-full bg-primary px-space-md py-space-sm font-label-action text-label-action text-on-primary">ANALYZE WITH CHATBOT →</a>
+        </div>
+      </section>
+
+      <aside class="lg:col-span-4 min-w-0 space-y-space-md">
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+          <h2 class="font-headline-sm text-headline-sm text-primary">Metadata</h2>
+          <dl class="mt-space-md space-y-space-sm font-code-default text-code-default">
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">Published</dt><dd class="text-primary">{{ cve.published_at or '—' }}</dd></div>
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">Modified</dt><dd class="text-primary">{{ cve.last_modified_at or '—' }}</dd></div>
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">CVSS</dt><dd class="text-primary">{% if cve.cvss_score is not none %}{{ '%.1f'|format(cve.cvss_score) }}{% else %}—{% endif %}</dd></div>
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">CWE</dt><dd class="text-primary">{{ cve.weaknesses | join(', ') or '—' }}</dd></div>
+            {% if cve.kev %}
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">KEV vendor</dt><dd class="text-primary">{{ cve.kev.vendor or '—' }}</dd></div>
+            <div class="flex justify-between gap-space-md"><dt class="text-on-surface-variant/60 uppercase tracking-wider font-code-micro text-code-micro">KEV product</dt><dd class="text-primary">{{ cve.kev.product or '—' }}</dd></div>
+            {% endif %}
+          </dl>
+        </div>
+
+        <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
+          <h2 class="font-headline-sm text-headline-sm text-primary">References</h2>
+          {% if cve.references %}
+          <ul class="mt-space-md space-y-space-sm">
+            {% for ref in cve.references %}
+            <li>
+              <a href="{{ ref.url }}" target="_blank" rel="noopener noreferrer" class="font-code-default text-code-default text-primary hover:text-secondary transition-colors break-all">{{ ref.url }}</a>
+              {% if ref.tags %}<span class="block font-code-micro text-code-micro text-on-surface-variant/50 uppercase tracking-wider mt-space-xs">{{ ref.tags | join(' • ') }}</span>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p class="font-body-default text-[14px] text-on-surface-variant mt-space-md">No references recorded.</p>
+          {% endif %}
+        </div>
+      </aside>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}
