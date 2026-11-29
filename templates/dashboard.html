@@ -6,9 +6,8 @@
 
     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-space-md mb-space-lg">
       <div>
-        <span class="font-code-status text-code-status text-on-surface-variant tracking-widest uppercase">v4.0 • TELEMETRY</span>
         <h1 class="font-display-hero text-display-hero-mobile md:text-display-hero text-primary tracking-tight font-bold mt-space-md">
-          Threat Dashboard
+          Telemetry Dashboard
         </h1>
       </div>
       <p id="feedStatus" class="font-code-micro text-code-micro text-on-surface-variant/40 tracking-widest uppercase">LOADING SQLITE FEED…</p>
@@ -37,7 +36,7 @@
     <!-- Charts -->
     <section class="grid md:grid-cols-2 gap-space-md mt-space-md" aria-label="Threat charts">
       <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
-        <h2 class="font-headline-sm text-headline-sm text-primary">Severity Distribution</h2>
+        <h2 class="font-display-hero text-[18px] font-bold tracking-tight text-primary">Severity Distribution</h2>
         <p id="donutCount" class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">— TRACKED CVES</p>
         <div class="relative h-[220px] mt-space-md">
           <canvas id="severityChart" aria-label="Severity distribution donut chart" role="img"></canvas>
@@ -47,8 +46,8 @@
           </div>
         </div>
         <div class="flex flex-wrap gap-space-md mt-space-md">
-          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-error"></span>CRITICAL <span id="legendCritical">—</span></span>
-          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-secondary"></span>HIGH <span id="legendHigh">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-[#ff3b30]"></span>CRITICAL <span id="legendCritical">—</span></span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-[#ffb4ab]"></span>HIGH <span id="legendHigh">—</span></span>
           <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline"></span>MEDIUM <span id="legendMedium">—</span></span>
           <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline-variant"></span>LOW <span id="legendLow">—</span></span>
           <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-surface-variant"></span>UNRATED <span id="legendUnknown">—</span></span>
@@ -56,14 +55,17 @@
       </div>
 
       <div class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl p-space-lg">
-        <h2 class="font-headline-sm text-headline-sm text-primary">7-Day Threat Velocity</h2>
-        <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">PUBLISHED IN LAST 7 DAYS</p>
+        <h2 class="font-display-hero text-[18px] font-bold tracking-tight text-primary">7-Day Threat Velocity</h2>
+        <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">PUBLISHED IN LAST 7 DAYS • BY SEVERITY</p>
         <div class="h-[220px] mt-space-md">
-          <canvas id="velocityChart" aria-label="Seven day threat velocity bar chart" role="img"></canvas>
+          <canvas id="velocityChart" aria-label="Seven day severity bar chart" role="img"></canvas>
         </div>
-        <div class="flex gap-space-md mt-space-md">
-          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline-variant"></span>CVES</span>
-          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-error"></span>KEV</span>
+        <div class="flex flex-wrap gap-space-md mt-space-md">
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-[#ff3b30]"></span>CRITICAL</span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-[#ffb4ab]"></span>HIGH</span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline"></span>MEDIUM</span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-outline-variant"></span>LOW</span>
+          <span class="inline-flex items-center gap-space-xs font-code-micro text-code-micro text-on-surface-variant uppercase"><span class="w-2 h-2 rounded-full bg-surface-variant"></span>UNRATED</span>
         </div>
       </div>
     </section>
@@ -72,12 +74,12 @@
     <section class="rounded-3xl border border-white/5 border-t-white/[0.06] bg-white/[0.04] backdrop-blur-2xl mt-space-md overflow-hidden" aria-label="CVE threat feed">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-md p-space-lg border-b border-white/5">
         <div>
-          <h2 class="font-headline-sm text-headline-sm text-primary">Threat Feed</h2>
+          <h2 class="font-display-hero text-[18px] font-bold tracking-tight text-primary">Threat Feed</h2>
           <p class="font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase mt-space-xs">SORTED BY NEWEST • 25 PER PAGE</p>
         </div>
         <div class="flex flex-wrap items-center gap-space-sm">
           <input id="feedSearch" type="search" placeholder="Search CVE or keyword"
-                 class="h-10 w-full sm:w-56 rounded-full bg-white/[0.04] border border-white/10 px-space-md font-code-default text-code-default text-on-surface placeholder:text-outline focus:border-white/30 outline-none">
+                 class="h-10 w-full sm:w-56 rounded-full bg-white/[0.04] border border-white/10 px-space-md font-code-default text-[12px] text-on-surface placeholder:text-outline focus:border-white/30 outline-none">
           <button type="button" data-filter="ALL" aria-pressed="true" class="feed-filter rounded-full border border-transparent bg-primary px-space-md py-space-xs font-code-micro text-code-micro text-on-primary uppercase transition-colors">All</button>
           <button type="button" data-filter="CRITICAL" aria-pressed="false" class="feed-filter rounded-full border px-space-md py-space-xs font-code-micro text-code-micro uppercase transition-colors">Critical</button>
           <button type="button" data-filter="HIGH" aria-pressed="false" class="feed-filter rounded-full border px-space-md py-space-xs font-code-micro text-code-micro uppercase transition-colors">High</button>
@@ -85,8 +87,8 @@
         </div>
       </div>
 
-      <div class="hidden md:grid grid-cols-[150px_120px_90px_1fr_110px_140px] gap-space-md px-space-lg py-space-sm font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase border-b border-white/5">
-        <span>CVE ID</span><span>Severity</span><span>Exploit</span><span>Summary</span><span>Published</span><span class="text-right">Action</span>
+      <div class="hidden md:grid grid-cols-[150px_120px_90px_1fr_110px] gap-space-md px-space-lg py-space-sm font-code-micro text-code-micro text-on-surface-variant/50 tracking-widest uppercase border-b border-white/5">
+        <span>CVE ID</span><span>Severity</span><span>Exploit</span><span>Summary</span><button type="button" id="dateSort" aria-label="Sort oldest first" class="justify-self-start text-left uppercase tracking-widest hover:text-primary transition-colors">Published ↓</button>
       </div>
 
       <div id="feedRows"></div>
@@ -111,8 +113,10 @@
   const pageInfo = document.getElementById('pageInfo');
   const prevPage = document.getElementById('prevPage');
   const nextPage = document.getElementById('nextPage');
+  const dateSort = document.getElementById('dateSort');
   let activeFilter = 'ALL';
   let currentPage = 1;
+  let sortOrder = 'newest';
   const perPage = 25;
   let charts = [];
   let chartsRendered = false;
@@ -137,8 +141,8 @@
     feedRows.replaceChildren();
     emptyState.classList.toggle('hidden', cves.length > 0);
     cves.forEach(cve => {
-      const row = el('div', 'grid md:grid-cols-[150px_120px_90px_1fr_110px_140px] gap-space-md items-center px-space-lg py-space-md border-b border-white/5 hover:bg-white/[0.03] transition-colors');
-      const idLink = el('a', 'font-code-default text-code-default text-primary hover:text-secondary transition-colors', cve.cve_id);
+      const row = el('div', 'grid md:grid-cols-[150px_120px_90px_1fr_110px] gap-space-md items-center px-space-lg py-space-md border-b border-white/5 hover:bg-white/[0.03] transition-colors');
+      const idLink = el('a', 'font-code-default text-[13px] text-primary hover:text-secondary transition-colors', cve.cve_id);
       idLink.href = '/cve/' + encodeURIComponent(cve.cve_id);
       const idCell = el('span', '', '');
       idCell.append(idLink);
@@ -146,9 +150,8 @@
         idCell,
         el('span', '', ''),
         el('span', '', ''),
-        el('span', 'font-body-default text-[14px] text-on-surface-variant truncate', cve.description || 'No description available'),
-        el('span', 'font-code-micro text-code-micro text-on-surface-variant/60', (cve.published_at || '').slice(0, 10)),
-        el('span', '', '')
+        el('span', 'font-body-default text-[0.8125rem] text-on-surface-variant truncate', cve.description || 'No description available'),
+        el('span', 'font-code-micro text-code-micro text-on-surface-variant/60', (cve.published_at || '').slice(0, 10))
       );
       row.children[1].append(badge(
         cve.severity === 'UNKNOWN' ? 'UNRATED' : `${cve.severity || 'UNRATED'} ${cve.cvss_score ?? ''}`.trim(),
@@ -156,9 +159,6 @@
       ));
       if (cve.is_kev) row.children[2].append(badge('KEV', true));
       else row.children[2].append(el('span', 'font-code-micro text-code-micro text-on-surface-variant/40', '—'));
-      const link = el('a', 'font-code-micro text-code-micro text-primary uppercase tracking-wider text-right hover:text-secondary transition-colors', 'Analyze →');
-      link.href = '/chatbot?cve=' + encodeURIComponent(cve.cve_id);
-      row.children[5].append(link);
       feedRows.append(row);
     });
   }
@@ -177,7 +177,7 @@
         labels: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'],
         datasets: [{
           data: ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'UNKNOWN'].map(key => breakdown[key]),
-          backgroundColor: ['#ffb4ab', '#c7c6c6', '#8e9192', '#444748', '#353434'],
+          backgroundColor: ['#ff3b30', '#ffb4ab', '#8e9192', '#444748', '#353434'],
           borderWidth: 0,
           hoverOffset: 4
         }]
@@ -189,8 +189,11 @@
       data: {
         labels: data.daily_velocity.map(day => day.date.slice(5)),
         datasets: [
-          { label: 'CVEs', data: data.daily_velocity.map(day => day.total), backgroundColor: '#525252', borderRadius: 0, barPercentage: 0.6 },
-          { label: 'KEV', data: data.daily_velocity.map(day => day.kev), backgroundColor: '#ffb4ab', borderRadius: 0, barPercentage: 0.6 }
+          { label: 'CRITICAL', data: data.daily_velocity.map(day => day.critical), backgroundColor: '#ff3b30', borderRadius: 0, barPercentage: 0.7 },
+          { label: 'HIGH', data: data.daily_velocity.map(day => day.high), backgroundColor: '#ffb4ab', borderRadius: 0, barPercentage: 0.7 },
+          { label: 'MEDIUM', data: data.daily_velocity.map(day => day.medium), backgroundColor: '#8e9192', borderRadius: 0, barPercentage: 0.7 },
+          { label: 'LOW', data: data.daily_velocity.map(day => day.low), backgroundColor: '#444748', borderRadius: 0, barPercentage: 0.7 },
+          { label: 'UNRATED', data: data.daily_velocity.map(day => day.unknown), backgroundColor: '#353434', borderRadius: 0, barPercentage: 0.7 }
         ]
       },
       options: {
@@ -212,6 +215,7 @@
     else if (activeFilter !== 'ALL') params.set('severity', activeFilter);
     params.set('page', page);
     params.set('per_page', perPage);
+    params.set('sort', sortOrder);
     try {
       const response = await fetch('/api/cves?' + params);
       if (!response.ok) throw new Error(String(response.status));
@@ -230,6 +234,9 @@
       }
       status.textContent = 'LIVE SQLITE FEED • PAGE ' + paging.page + '/' + paging.pages + ' • ' + fmt(paging.total) + ' MATCHES';
       pageInfo.textContent = 'Page ' + paging.page + ' / ' + paging.pages + ' • ' + fmt(paging.total) + ' CVEs';
+      sortOrder = paging.sort;
+      dateSort.textContent = 'Published ' + (sortOrder === 'newest' ? '↓' : '↑');
+      dateSort.setAttribute('aria-label', sortOrder === 'newest' ? 'Sort oldest first' : 'Sort newest first');
       prevPage.disabled = paging.page <= 1;
       nextPage.disabled = paging.page >= paging.pages;
       renderFeed(data.cves);
@@ -271,6 +278,11 @@
 
   prevPage.addEventListener('click', () => load(currentPage - 1));
   nextPage.addEventListener('click', () => load(currentPage + 1));
+  dateSort.addEventListener('click', () => {
+    sortOrder = sortOrder === 'newest' ? 'oldest' : 'newest';
+    currentPage = 1;
+    load(1);
+  });
 
   load(1);
 </script>
